@@ -22,6 +22,14 @@ enum SharedConfigRegression {
         for i in 0..<31 { precondition(SharedConfig.saveLink("https://example.org/\(i)", in: defaults)) }
         let links = SharedConfig.inbox(in: defaults)
         precondition(links.count == 30 && links.first == "https://example.org/30" && links.last == "https://example.org/1")
+        let start = Date(timeIntervalSince1970: 200)
+        let deadline: TimeInterval = 500
+        precondition(SharedConfig.focusCountdown(end: deadline, at: start) == 300)
+        precondition(SharedConfig.focusCountdown(end: deadline, at: start.addingTimeInterval(67.1)) == 233)
+        precondition(SharedConfig.focusCountdown(end: deadline, at: start.addingTimeInterval(300)) == 0)
+        precondition(SharedConfig.focusCountdown(end: deadline, at: start.addingTimeInterval(360)) == 0)
+        precondition(SharedConfig.focusCountdown(end: .infinity, at: start) == 0)
+        print("PASS: original deadline, resume after background, expiry, invalid deadline")
         print("PASS: invalid links, migration, deduplication, deletion, capacity")
     }
 }

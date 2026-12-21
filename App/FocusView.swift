@@ -5,6 +5,7 @@ struct FocusView: View {
     @AppStorage(SharedConfig.focusEndKey,store: SharedConfig.defaults) private var focusEnd = 0.0
     @AppStorage("language",store: SharedConfig.defaults) private var lang = "system"
     @AppStorage("focusPreferredMinutes", store: SharedConfig.defaults) private var selectedMinutes = 25
+    @AppStorage("focusReminderEnabled", store: SharedConfig.defaults) private var reminder = false
     @State private var confirmRestart = false
     private var active: Bool { focusEnd > Date().timeIntervalSince1970 }
 
@@ -14,6 +15,7 @@ struct FocusView: View {
         SharedConfig.startFocus(minutes: selectedMinutes)
         focusEnd = SharedConfig.defaults.double(forKey: SharedConfig.focusEndKey)
         WidgetCenter.shared.reloadAllTimelines()
+        FocusReminder.update(end: focusEnd, enabled: reminder, language: lang)
     }
 
     var body: some View {
@@ -21,7 +23,7 @@ struct FocusView: View {
             VStack(spacing: 22) {
                 CapyMascot().frame(height: 180)
                 TimelineView(.periodic(from: .now,by: 1)) { context in
-                    let seconds = Int(min(10800, max(0, focusEnd - context.date.timeIntervalSince1970)).rounded(.up))
+                    let seconds = SharedConfig.focusCountdown(end: focusEnd, at: context.date)
                     VStack {
                         Text(seconds > 0 ? tr("active") : tr("noFocus"))
                             .font(.headline)
@@ -50,11 +52,18 @@ struct FocusView: View {
                 Button {
                     SharedConfig.endFocus()
                     focusEnd=0
+                    FocusReminder.update(end: 0, enabled: false, language: lang)
                     WidgetCenter.shared.reloadAllTimelines()
                 } label: {
                     Label(tr("focusStop"),systemImage: "stop.circle")
                         .frame(maxWidth: .infinity)
                 }.buttonStyle(.bordered)
+                Toggle(tr("focusReminder"), isOn: $reminder)
+                    .onChange(of: reminder) { _, enabled in
+                        FocusReminder.update(end: focusEnd, enabled: enabled, language: lang, requestPermission: enabled)
+                    }
+                Text(tr("focusBackgroundNote"))
+                    .foregroundStyle(.secondary).font(.footnote)
                 Text(tr("shieldNote"))
                     .foregroundStyle(.secondary).font(.footnote)
             }.padding(22)

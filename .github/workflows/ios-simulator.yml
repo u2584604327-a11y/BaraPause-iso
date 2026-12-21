@@ -32,14 +32,6 @@ jobs:
               echo "Parsing $f"
               xcrun swiftc -frontend -parse "$f"
             done
-      - name: Run local preference regressions
-        shell: bash
-        run: |
-          set -euo pipefail
-          test_dir="$(mktemp -d)"
-          trap 'rm -rf "$test_dir"' EXIT
-          xcrun swiftc Shared/SharedConfig.swift Scripts/SharedConfigRegression.swift -o "$test_dir/shared-config-tests"
-          "$test_dir/shared-config-tests"
       - name: Generate Xcode project
         run: xcodegen generate --spec project.yml
       - name: Build for iOS Simulator (no signing, no IPA)

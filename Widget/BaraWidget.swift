@@ -15,7 +15,13 @@ struct BaraProvider: TimelineProvider {
         completion(entry())
     }
     func getTimeline(in context: Context,completion:@escaping (Timeline<BaraEntry>)->Void) {
-        completion(Timeline(entries:[entry()],policy:.after(Date().addingTimeInterval(60))))
+        let current = entry()
+        if current.focusEnd.isFinite && current.focusEnd > current.date.timeIntervalSince1970 {
+            let finished = BaraEntry(date: Date(timeIntervalSince1970: current.focusEnd), focusEnd: 0, recent: current.recent)
+            completion(Timeline(entries: [current, finished], policy: .never))
+        } else {
+            completion(Timeline(entries: [current], policy: .never))
+        }
     }
     private func entry() -> BaraEntry {
         BaraEntry(date:Date(),
@@ -41,9 +47,9 @@ struct BaraWidgetView: View {
                 Text("BaraPause").font(.headline)
                 Spacer()
             }
-            if entry.focusEnd > entry.date.timeIntervalSince1970 {
+            if entry.focusEnd.isFinite && entry.focusEnd > entry.date.timeIntervalSince1970 {
                 Text("专注进行中").font(.caption).foregroundStyle(.secondary)
-                Text(Date(timeIntervalSince1970:entry.focusEnd),style:.timer)
+                Text(timerInterval: entry.date...Date(timeIntervalSince1970: entry.focusEnd), countsDown: true)
                     .font(.title3.monospacedDigit())
             } else {
                 Text("轻轻守门，专心一点").font(.subheadline)

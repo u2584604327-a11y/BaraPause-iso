@@ -2,6 +2,7 @@ import SwiftUI
 import FamilyControls
 
 struct ScreenTimeView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var controller = ScreenTimeController()
     @State private var showPicker = false
     @AppStorage("language",store:SharedConfig.defaults) private var lang="system"
@@ -72,6 +73,9 @@ struct ScreenTimeView: View {
         }
         .familyActivityPicker(isPresented:$showPicker,selection:$controller.selection)
         .onAppear { controller.refreshStatus() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { controller.refreshStatus() }
+        }
         .onChange(of:showPicker) { _,isPresented in
             if !isPresented { _ = controller.storeActiveProfile() }
         }

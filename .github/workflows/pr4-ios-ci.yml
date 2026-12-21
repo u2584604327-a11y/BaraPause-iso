@@ -1,4 +1,4 @@
-name: BaraPause PR4 isolated simulator validation
+name: BaraPause PR4 simulator and background validation
 on:
   push:
     branches: [enhancement/ios-focus-and-saved-links]

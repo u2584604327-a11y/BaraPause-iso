@@ -56,6 +56,12 @@ enum SharedConfig {
         store.removeObject(forKey: legacyLinkKey)
     }
 
+    static func focusCountdown(end: TimeInterval, at date: Date) -> Int {
+        let remaining = end - date.timeIntervalSince1970
+        guard remaining.isFinite, remaining > 0 else { return 0 }
+        return Int(min(10800, remaining).rounded(.up))
+    }
+
     static func focusRemaining(at date: Date = Date()) -> TimeInterval {
         max(0, defaults.double(forKey: focusEndKey) - date.timeIntervalSince1970)
     }
