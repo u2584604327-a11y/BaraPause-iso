@@ -58,3 +58,4 @@ jobs:
           printf "COMMIT: "
           git rev-parse HEAD
           test -f project.yml
+# Exact follow-up validation after retaining the opt-in workflow.
