@@ -63,7 +63,10 @@ final class ShareReceiverController: UIViewController {
                     self.message.text="App Group 不可用，链接未保存。"
                     return
                 }
-                defaults.set(link,forKey:"sharedIncomingLink")
+                guard SharedConfig.saveLink(link, in: defaults) else {
+                    self.message.text="分享内容不包含合法 HTTPS 链接。"
+                    return
+                }
                 self.extensionContext?.completeRequest(returningItems:[],completionHandler:nil)
             }
         }
@@ -73,11 +76,7 @@ final class ShareReceiverController: UIViewController {
         guard text.count<=10_000 else { return nil }
         for candidate in text.split(whereSeparator: { $0.isWhitespace || $0.isNewline }) {
             let raw=String(candidate).trimmingCharacters(in:CharacterSet(charactersIn:"()[]<>，。,;"))
-            guard raw.count<=2048,
-                  let c=URLComponents(string:raw),
-                  c.scheme?.lowercased()=="https",let host=c.host,!host.isEmpty,
-                  c.user==nil,c.password==nil,c.url != nil else { continue }
-            return raw
+            if let url = SharedConfig.reviewURL(raw) { return url.absoluteString }
         }
         return nil
     }

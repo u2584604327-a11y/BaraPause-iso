@@ -10,7 +10,7 @@ enum TextKey {
             "disable":"停止系统限额", "minutes":"分钟", "shield":"系统限制",
             "local":"所有内容都保存在本机", "theme":"外观模式", "language":"语言",
             "light":"浅色", "dark":"深色", "eye":"护眼", "system":"跟随系统",
-            "focusStart":"开始专注", "focusStop":"结束专注", "active":"剩余专注",
+            "savedLinks":"已保存链接", "removeLink":"移除链接", "restartFocus":"重新开始专注？", "focusFinished":"专注结束，休息一下吧。", "focusReminder":"结束时提醒", "focusBackgroundNote":"离开 App 后倒计时仍按原定时间结束。提醒需要系统通知权限。", "focusStart":"开始专注", "focusStop":"结束专注", "active":"剩余专注",
             "noFocus":"尚未开始专注", "backup":"导出设置", "restore":"导入设置",
             "quickHint":"搜索关键词", "openWeb":"使用浏览器搜索",
             "openLink":"打开 HTTPS 内容链接", "history":"最近搜索",
@@ -30,7 +30,7 @@ enum TextKey {
             "disable":"Stop daily limit","minutes":"min","shield":"System Shield",
             "local":"Stored on your device","theme":"Appearance","language":"Language",
             "light":"Light","dark":"Dark","eye":"Eye comfort","system":"System",
-            "focusStart":"Start focus","focusStop":"End focus","active":"Focus remaining",
+            "savedLinks":"Saved links", "removeLink":"Remove link", "restartFocus":"Restart focus?", "focusFinished":"Focus complete. Take a break.", "focusReminder":"Notify when focus ends", "focusBackgroundNote":"Focus keeps its original end time when you leave the app. Reminders require notification permission.", "focusStart":"Start focus","focusStop":"End focus","active":"Focus remaining",
             "noFocus":"No active focus","backup":"Export settings","restore":"Import settings",
             "quickHint":"Search keywords","openWeb":"Search in browser",
             "openLink":"Open HTTPS content link","history":"Recent searches",
@@ -49,7 +49,7 @@ enum TextKey {
             "settings":"設定","authorize":"授權螢幕使用時間","choose":"選擇 App／網站",
             "enable":"啟用每日上限","disable":"停止每日上限","language":"語言",
             "light":"淺色","dark":"深色","eye":"護眼","system":"跟隨系統",
-            "focusStart":"開始專注","focusStop":"結束專注","backup":"匯出設定",
+            "savedLinks":"已儲存連結", "removeLink":"移除連結", "restartFocus":"重新開始專注？", "focusFinished":"專注結束，休息一下吧。", "focusReminder":"結束時提醒", "focusBackgroundNote":"離開 App 後倒數仍按原定時間結束。提醒需要系統通知權限。", "focusStart":"開始專注","focusStop":"結束專注","backup":"匯出設定",
             "restore":"匯入設定","quickHint":"搜尋關鍵字","openWeb":"瀏覽器搜尋",
             "history":"最近搜尋","open":"開啟","minutes":"分鐘","shield":"系統限制"
         ]
@@ -59,7 +59,7 @@ enum TextKey {
             "settings":"設定","authorize":"スクリーンタイムを許可","choose":"アプリを選択",
             "enable":"一日の制限を有効化","disable":"制限を停止","language":"言語",
             "light":"ライト","dark":"ダーク","eye":"目に優しい","system":"システム",
-            "focusStart":"集中開始","focusStop":"集中終了","backup":"設定を書き出し",
+            "savedLinks":"保存したリンク", "removeLink":"リンクを削除", "restartFocus":"集中をやり直しますか？", "focusFinished":"集中時間が終了しました。少し休憩しましょう。", "focusReminder":"終了時に通知", "focusBackgroundNote":"アプリを離れても終了時刻は変わりません。通知には許可が必要です。", "focusStart":"集中開始","focusStop":"集中終了","backup":"設定を書き出し",
             "restore":"設定を読み込み","quickHint":"検索キーワード","openWeb":"ブラウザで検索",
             "history":"最近の検索","open":"開く","minutes":"分","shield":"システム制限"
         ]

@@ -26,6 +26,8 @@ struct QuickSearchView: View {
     @State private var provider=SearchProvider.options[0]
     @State private var contentLink=""
     @State private var recent:[String]=[]
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var inbox: [String] = []
     @State private var confirmLink=false
     @State private var message=""
     private func tr(_ key:String)->String { TextKey.label(key,lang:lang) }
@@ -61,6 +63,24 @@ struct QuickSearchView: View {
                     WidgetCenter.shared.reloadAllTimelines()
                 }
             }
+            if !inbox.isEmpty {
+                Section(tr("savedLinks")) {
+                    ForEach(inbox, id: \.self) { link in
+                        Button {
+                            contentLink = link
+                            confirmLink = true
+                        } label: {
+                            Text(link).lineLimit(2)
+                        }
+                        .swipeActions {
+                            Button(role: .destructive) {
+                                SharedConfig.deleteLink(link, in: SharedConfig.defaults)
+                                refreshInbox()
+                            } label: { Label(tr("removeLink"), systemImage: "trash") }
+                        }
+                    }
+                }
+            }
             Section(tr("openLink")) {
                 TextField("https://…",text:$contentLink,axis:.vertical)
                     .textInputAutocapitalization(.never)
@@ -76,12 +96,10 @@ struct QuickSearchView: View {
         }
         .onAppear {
             recent=SharedConfig.defaults.stringArray(forKey:SharedConfig.searchHistoryKey) ?? []
-            if let incoming=SharedConfig.defaults.string(forKey:"sharedIncomingLink"),!incoming.isEmpty {
-                contentLink=incoming
-                SharedConfig.defaults.removeObject(forKey:"sharedIncomingLink")
-                // Deliberately require user confirmation before opening.
-                confirmLink=false
-            }
+            refreshInbox()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { refreshInbox() }
         }
         .confirmationDialog("打开外部链接？",isPresented:$confirmLink) {
             if let url=checkedURL {
@@ -92,15 +110,9 @@ struct QuickSearchView: View {
         }
     }
 
-    private var checkedURL:URL? {
-        let input=contentLink.trimmingCharacters(in:.whitespacesAndNewlines)
-        guard input.count<=2048,
-              let parts=URLComponents(string:input),
-              parts.scheme?.lowercased()=="https",
-              let host=parts.host,!host.isEmpty,
-              parts.user==nil,parts.password==nil else { return nil }
-        return parts.url
-    }
+    private var checkedURL: URL? { SharedConfig.reviewURL(contentLink) }
+
+    private func refreshInbox() { inbox = SharedConfig.inbox(in: SharedConfig.defaults) }
 
     private func search() {
         let word=query.trimmingCharacters(in:.whitespacesAndNewlines)

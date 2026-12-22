@@ -4,17 +4,26 @@ import WidgetKit
 struct FocusView: View {
     @AppStorage(SharedConfig.focusEndKey,store: SharedConfig.defaults) private var focusEnd = 0.0
     @AppStorage("language",store: SharedConfig.defaults) private var lang = "system"
-    @State private var selectedMinutes=25
-    @State private var showCustom=false
+    @AppStorage("focusPreferredMinutes", store: SharedConfig.defaults) private var selectedMinutes = 25
+    @AppStorage("focusReminderEnabled", store: SharedConfig.defaults) private var reminder = false
+    @State private var confirmRestart = false
+    private var active: Bool { focusEnd > Date().timeIntervalSince1970 }
 
     private func tr(_ key:String)->String { TextKey.label(key,lang: lang) }
+
+    private func startFocus() {
+        SharedConfig.startFocus(minutes: selectedMinutes)
+        focusEnd = SharedConfig.defaults.double(forKey: SharedConfig.focusEndKey)
+        WidgetCenter.shared.reloadAllTimelines()
+        FocusReminder.update(end: focusEnd, enabled: reminder, language: lang)
+    }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 22) {
                 CapyMascot().frame(height: 180)
                 TimelineView(.periodic(from: .now,by: 1)) { context in
-                    let seconds=Int(max(0,focusEnd-context.date.timeIntervalSince1970))
+                    let seconds = SharedConfig.focusCountdown(end: focusEnd, at: context.date)
                     VStack {
                         Text(seconds > 0 ? tr("active") : tr("noFocus"))
                             .font(.headline)
@@ -24,29 +33,37 @@ struct FocusView: View {
                     }
                 }
                 Picker(tr("minutes"),selection:$selectedMinutes) {
-                    ForEach([25,50,90],id:\.self) { value in
+                    ForEach(Array(Set([25, 50, 90, selectedMinutes])).sorted(), id: \.self) { value in
                         Text("\(value) \(tr("minutes"))").tag(value)
                     }
                 }
                 .pickerStyle(.segmented)
                 Stepper("\(selectedMinutes) \(tr("minutes"))",value:$selectedMinutes,in:5...180,step:5)
                 Button {
-                    SharedConfig.startFocus(minutes: selectedMinutes)
-                    focusEnd=SharedConfig.defaults.double(forKey: SharedConfig.focusEndKey)
-                    WidgetCenter.shared.reloadAllTimelines()
+                    if active { confirmRestart = true } else { startFocus() }
                 } label: {
                     Label(tr("focusStart"),systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .confirmationDialog(tr("restartFocus"), isPresented: $confirmRestart) {
+                    Button(tr("focusStart")) { startFocus() }
+                }
                 Button {
                     SharedConfig.endFocus()
                     focusEnd=0
+                    FocusReminder.update(end: 0, enabled: false, language: lang)
                     WidgetCenter.shared.reloadAllTimelines()
                 } label: {
                     Label(tr("focusStop"),systemImage: "stop.circle")
                         .frame(maxWidth: .infinity)
                 }.buttonStyle(.bordered)
+                Toggle(tr("focusReminder"), isOn: $reminder)
+                    .onChange(of: reminder) { _, enabled in
+                        FocusReminder.update(end: focusEnd, enabled: enabled, language: lang, requestPermission: enabled)
+                    }
+                Text(tr("focusBackgroundNote"))
+                    .foregroundStyle(.secondary).font(.footnote)
                 Text(tr("shieldNote"))
                     .foregroundStyle(.secondary).font(.footnote)
             }.padding(22)
